@@ -6,21 +6,24 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Dataset mentah & artefak hasil training
+# Raw dataset, outputs, & training artifacts
 data/*
 !data/.gitkeep
 outputs/
+logs/
 *.keras
 *.h5
+*.npy
+*.npz
 *.zip
+
+# Local config & Word draft binaries
+.env
+*.doc
+*.docx
+~$*.doc*
 
 # IDE & OS
 .vscode/
 .DS_Store
 Thumbs.db
-
-logs/
-*.npy
-*.npz
-.env
-~$*.doc*
