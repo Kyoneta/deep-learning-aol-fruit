@@ -4,7 +4,7 @@ Convolutional Autoencoder (CAE) and comparative autoencoder study on a 3-class f
 
 ## 1. Environment Setup (Python 3.12.4)
 
-This project is pinned to **Python 3.12.4** and **TensorFlow 2.19.1** to match CI (`ubuntu-24.04`) and prevent local dependency conflicts. We recommend managing the environment with `uv`.
+This project is pinned to **Python 3.12.4** and **TensorFlow 2.19.1** to match CI (`ubuntu-24.04`) and prevent local dependency conflicts. We manage the environment with `uv`.
 
 ### Install `uv` (one-time)
 * **Windows (PowerShell):**
@@ -18,7 +18,7 @@ This project is pinned to **Python 3.12.4** and **TensorFlow 2.19.1** to match C
   ```
 
 ### Create `.venv` and Install Dependencies
-```bash
+```powershell
 uv venv .venv --python 3.12.4 --seed
 ```
 
@@ -32,16 +32,19 @@ Activate the virtual environment:
   source .venv/bin/activate
   ```
 
-Install packages (includes `ruff` and `pytest`):
-```bash
+Install packages (includes `ipykernel` and `ruff`):
+```powershell
 uv pip install -r requirements-dev.txt
 ```
 
-In VS Code, press `Ctrl + Shift + P`, select **Python: Select Interpreter**, and point it to `.venv`.
+### VS Code Jupyter Kernel Setup
+1. Open any `.ipynb` file inside `notebooks/`.
+2. Click **Select Kernel** in the top-right corner of VS Code.
+3. Choose **Python Environments**, then select `.venv` (**Python 3.12.4**). Do not use global Python.
 
 ## 2. Dataset Configuration
 
-Raw images are excluded from Git. Place the three class folders directly inside `data/`:
+Raw images are excluded from Git via `.gitignore` and must never be committed or included in the final `.zip` submission. Place the three class folders directly inside `data/`:
 
 ```text
 data/
@@ -50,35 +53,35 @@ data/
 └── freshoranges/
 ```
 
-Alternatively, keep the dataset outside the repository and override the path using the `FRUIT_DATASET_PATH` environment variable:
+Each notebook declares `PATH = "data"` in its top configuration cell and automatically resolves `../data` when run from inside `notebooks/`. Change `PATH` at the top of the notebook if your local dataset lives elsewhere.
 
-* **Windows (PowerShell):**
-  ```powershell
-  $env:FRUIT_DATASET_PATH="D:\path\to\dataset"
-  ```
-* **macOS / Linux:**
-  ```bash
-  export FRUIT_DATASET_PATH="/path/to/dataset"
-  ```
+## 3. Repository & Notebook Structure
 
-## 3. Running EDA & Preprocessing
+Development is split into standalone notebooks inside `notebooks/` to avoid Git merge conflicts on `.ipynb` JSON files:
 
-```bash
-python run_eda_preprocessing.py
+```text
+notebooks/
+├── 01_eda_preprocessing.ipynb   # Part 1: EDA & Preprocessing
+├── 02_augmentation_split.ipynb  # Part 2: Data Augmentation & Stratified Split
+├── 03_cae_model.ipynb           # Part 3: Convolutional Autoencoder (Model 1)
+├── 04_second_model.ipynb        # Part 4: Second Autoencoder Architecture (Model 2)
+├── 05_reconstruction_viz.ipynb  # Part 5: Original vs Reconstructed Comparison
+└── 06_latent_comparison.ipynb   # Part 6: Latent Space Visualization & Evaluation
 ```
 
-This script validates all images, prints summary statistics, and saves EDA metadata and visual verification grids into `outputs/` (ignored by Git).
+Before final submission, cells from all notebooks will be merged into a single standalone `.ipynb` file with all outputs preserved.
 
 ## 4. Data & Preprocessing Contract (Handoff Notes)
 
-Modules for data augmentation, CAE, and the second autoencoder variant should consume the standardized output from `src/preprocessing.py` (check `run_eda_preprocessing.py` for the exact function call).
+Downstream notebooks (`02` through `06`) must follow the tensor contract produced by `notebooks/01_eda_preprocessing.ipynb`:
 
 | Specification | Value / Detail |
 | :--- | :--- |
 | **Total Valid Images** | 656 (`freshapples`: 232, `freshbanana`: 218, `freshoranges`: 206), 0 corrupted |
-| **Raw Format** | 100% `RGBA` `.png` (composited onto a white background before RGB conversion) |
-| **Output Image Tensor** | Shape `(656, 64, 64, 3)`, dtype `float32`, normalized to `[0.0, 1.0]` |
-| **Output Labels** | Integer class indices for 3 classes (`shape: (656,)`) |
+| **Raw Format** | 100% `RGBA` `.png` converted to `RGB` |
+| **Config Variables** | `PATH = "data"`, `IMG_SIZE = 64`, `SEED = 42` |
+| **Output Image Tensor (`X`)** | Shape `(656, 64, 64, 3)`, dtype `float32`, normalized to `[0.0, 1.0]` |
+| **Output Labels (`y`)** | Integer class indices (`shape: (656,)`, dtype `int32`) with `class_names` sorted alphabetically |
 | **Resize Policy** | Direct resize to `64 x 64` (divisible by 16 for 4x stride-2 downsampling) |
 
 ### Key Insights for Downstream Tasks
@@ -90,15 +93,17 @@ Modules for data augmentation, CAE, and the second autoencoder variant should co
 
 Do not push directly to `main`. Always work on a dedicated feature branch and open a Pull Request.
 
-Before pushing, run the exact same checks enforced by GitHub Actions CI:
+1. Click **Clear All Outputs** in VS Code before committing `.ipynb` files during development so Pull Request diffs stay readable.
+2. Run the same Ruff linter enforced by GitHub Actions CI before pushing:
 
-```bash
+```powershell
 ruff check .
-python -m pytest -v
 ```
 
 ### Branch Naming Convention
-* `feat/augmentation-pipeline`
-* `feat/cae-model`
-* `feat/vae-model` (or chosen second architecture)
+* `feat/notebook-augmentation-split`
+* `feat/notebook-cae-model`
+* `feat/notebook-second-model`
+* `feat/notebook-reconstruction-viz`
+* `feat/notebook-latent-comparison`
 * `docs/<topic>`
