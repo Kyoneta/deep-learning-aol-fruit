@@ -1,3 +1,6 @@
 -r requirements.txt
 pytest>=8.2.0
 ruff>=0.6.0
+
+# Temporary: required by IPython %run magic for cross-notebook execution
+nbformat>=5.10.0
