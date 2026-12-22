@@ -2,28 +2,31 @@
   "model": "vae",
   "tf": "2.19.1",
   "epochs": 300,
-  "parameters": 4637315,
-  "best_epoch": 280,
-  "validation_mse": 0.01358052964011828,
-  "final_validation_mse": 0.013731795052687326,
-  "mse": 0.014004881493747234,
-  "ssim": 0.5578379034996033,
-  "seconds": 435.5817423999979,
+  "learning_rate": 0.001,
+  "parameters": 4637187,
+  "best_epoch": 290,
+  "validation_mse": 0.010615004847447077,
+  "final_validation_mse": 0.011315695941448212,
+  "mse": 0.010961612686514854,
+  "ssim": 0.6092324256896973,
+  "seconds": 368.7391332000043,
   "class_results": {
     "freshapples": {
       "n": 47,
-      "mse": 0.013873359188437462,
-      "ssim": 0.5285666584968567
+      "mse": 0.009829818271100521,
+      "ssim": 0.6141930818557739
     },
     "freshbanana": {
       "n": 44,
-      "mse": 0.01437787152826786,
-      "ssim": 0.5558031797409058
+      "mse": 0.011861365288496017,
+      "ssim": 0.5843777656555176
     },
     "freshoranges": {
       "n": 41,
-      "mse": 0.013755369931459427,
-      "ssim": 0.5935765504837036
+      "mse": 0.011293449439108372,
+      "ssim": 0.6302189230918884
     }
-  }
+  },
+  "kl_warmup_epochs": 80,
+  "checkpoint_monitor": "val_loss (post-warmup)"
 }
