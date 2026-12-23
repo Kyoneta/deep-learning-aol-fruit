@@ -2,13 +2,14 @@
   "model": "cae",
   "tf": "2.19.1",
   "epochs": 300,
+  "learning_rate": 0.001,
   "parameters": 1857955,
   "best_epoch": 260,
   "validation_mse": 0.0065411897376179695,
   "final_validation_mse": 0.007379445713013411,
   "mse": 0.006815154571086168,
   "ssim": 0.6924088597297668,
-  "seconds": 452.34804639999857,
+  "seconds": 473.1787516999975,
   "class_results": {
     "freshapples": {
       "n": 47,
